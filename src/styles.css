@@ -1122,6 +1122,15 @@ details[open] > summary::before {
   background: color-mix(in srgb, var(--text) 3%, transparent);
 }
 
+.matrix-verified {
+  margin: 0;
+  padding: var(--space-8) var(--space-10);
+  border-top: 1px solid var(--card-line);
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+
 .matrix {
   width: 100%;
   border-collapse: collapse;

@@ -71,7 +71,12 @@ export function renderMatrix(catalog: ServiceCatalog): HTMLElement {
   }
 
   table.append(thead, tbody);
-  host.append(table);
+
+  const verified = document.createElement("p");
+  verified.className = "matrix-verified";
+  verified.textContent = `能力复核于 ${catalog.verifiedAt}`;
+
+  host.append(table, verified);
 
   return host;
 }

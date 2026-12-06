@@ -169,4 +169,6 @@ export interface ServiceCatalog {
   /** 矩阵列顺序：四类源类型。 */
   sourceTypes: readonly SourceType[];
   services: readonly CatalogEntry[];
+  /** 能力矩阵最近一次逐格实测的日期（ISO `YYYY-MM-DD`），界面据此标注新鲜度。 */
+  verifiedAt: string;
 }

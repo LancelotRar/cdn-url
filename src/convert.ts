@@ -1,5 +1,11 @@
 import { identityOf, labelOf, normalize } from "./normalize";
-import { SERVICES, buildAcceleratedUrl, hostName, variantLabelOf } from "./services";
+import {
+  MATRIX_VERIFIED_AT,
+  SERVICES,
+  buildAcceleratedUrl,
+  hostName,
+  variantLabelOf,
+} from "./services";
 import type {
   CatalogEntry,
   ConversionResult,
@@ -103,7 +109,7 @@ function buildCatalog(): ServiceCatalog {
     }
   }
 
-  return { sourceTypes: SOURCE_TYPES, services: entries };
+  return { sourceTypes: SOURCE_TYPES, services: entries, verifiedAt: MATRIX_VERIFIED_AT };
 }
 
 /** 矩阵一行：名字与端点主机名可能不同（jsDelivr 主入口显示的是自己的真实主机）。 */

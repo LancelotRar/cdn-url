@@ -1,8 +1,11 @@
 import type { NormalizedTarget, Service } from "./types";
 
+/** 能力矩阵最近一次逐格实测的日期（UTC+8）；更新能力集合时同步此值。 */
+export const MATRIX_VERIFIED_AT = "2026-12-07";
+
 /**
  * 加速服务注册表。扁平数据：一个服务一条记录，新增服务不改逻辑。
- * 能力集合来自逐服务实测矩阵（2026-12-07 复核）；
+ * 能力集合来自逐服务实测矩阵；复核日期见 `MATRIX_VERIFIED_AT`。
  * `github.chenc.dev` 的 gist 只在保留协议前缀时可用，因此不剥前缀。
  */
 export const SERVICES: readonly Service[] = [
