@@ -2,7 +2,8 @@ import type { NormalizedTarget, Service } from "./types";
 
 /**
  * 加速服务注册表。扁平数据：一个服务一条记录，新增服务不改逻辑。
- * 能力集合来自 spec 的实测矩阵；github.chenc.dev 不支持 gist 直链。
+ * 能力集合来自逐服务实测矩阵（2026-12-07 复核）；
+ * `github.chenc.dev` 的 gist 只在保留协议前缀时可用，因此不剥前缀。
  */
 export const SERVICES: readonly Service[] = [
   {
@@ -116,8 +117,8 @@ export const SERVICES: readonly Service[] = [
     name: "github.chenc.dev",
     endpoint: "https://github.chenc.dev",
     syntax: "prefix",
-    stripScheme: true,
-    capabilities: ["repo-file", "release-asset", "archive"],
+    stripScheme: false,
+    capabilities: ["repo-file", "gist", "release-asset", "archive"],
   },
   // jsDelivr 官方备用入口：同一套路径重排语法，只有主机名不同；始终作为所属分组的变体。
   // `fallbackOf` 指向所属的主服务分组，因此它们不单独成组，只作为该组的变体。
