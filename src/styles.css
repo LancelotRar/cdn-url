@@ -648,10 +648,6 @@ details[open] > summary::before {
   --tint: #0ea5e9;
 }
 
-.format-item[data-kind="gist-page"] {
-  --tint: #0d9488;
-}
-
 .format-item[data-kind="gist-raw"] {
   --tint: #16a34a;
 }
@@ -670,10 +666,6 @@ details[open] > summary::before {
 
 :root[data-theme="dark"] .format-item[data-kind="raw"] {
   --tint: #56c8f5;
-}
-
-:root[data-theme="dark"] .format-item[data-kind="gist-page"] {
-  --tint: #2dd4bf;
 }
 
 :root[data-theme="dark"] .format-item[data-kind="gist-raw"] {

@@ -10,7 +10,7 @@ export type Normalized = NormalizedTarget | { kind: "error"; error: ErrorType };
 
 /**
  * 归一化目标的稳定标识，用于等价判定：标识相同即视为同一条源。
- * 仓库单文件用 `{owner, repo, ref, path}` 四元组，gist 用 `{user, gistId}`；
+ * 仓库单文件用 `{owner, repo, ref, path}` 四元组，gist 用 `{user, gistId, file}`；
  * 两者都不含查询串，否则同一文件换个 token 就会被误判为不同源。
  * release 资产与归档包没有更简的标识，取其归一化后的原始地址。
  */
@@ -19,14 +19,14 @@ export function identityOf(target: NormalizedTarget): string {
     return `repo-file:${target.owner}/${target.repo}/${target.ref}/${target.path}`;
   }
   if (target.kind === "gist") {
-    return `gist:${target.user}/${target.gistId}`;
+    return `gist:${target.user}/${target.gistId}/${target.file}`;
   }
   return `${target.kind}:${target.directUrl}`;
 }
 
 /**
  * 行首短标识：只放能定位到文件的最短信息，完整源地址仍保留在行上。
- * 仓库单文件 `owner/repo@ref/path`、gist `gist @user/id`、
+ * 仓库单文件 `owner/repo@ref/path`、gist `gist @user/id/file`、
  * release 资产 `tag/file`、归档包 `repo@ref.zip`。
  * 不复原 `directUrl` 的段下标：归档包的 ref 可能含斜杠，只能靠归一化时留下的片段。
  */
@@ -35,7 +35,7 @@ export function labelOf(target: NormalizedTarget): string {
     return `${target.owner}/${target.repo}@${target.ref}/${target.path}`;
   }
   if (target.kind === "gist") {
-    return `gist @${target.user}/${target.gistId}`;
+    return `gist @${target.user}/${target.gistId}/${target.file}`;
   }
   if (target.kind === "release-asset") {
     return `${target.tag}/${target.file}`;
@@ -233,11 +233,12 @@ function archiveTarget(
 }
 
 /**
- * `gist.githubusercontent.com/{user}/{id}/raw[/{revision}[/{file}]]` → gist 标识。
- * 一律落成不带文件名的 `/raw`：不反推锚点、不枚举文件、不调 GitHub API。
+ * `gist.githubusercontent.com/{user}/{id}/raw[/{revision}]/{file}` → gist 标识。
+ * 文件名必填，revision 丢弃；文件名规则集中在 `gistTarget`。
  */
 function normalizeGistRaw(url: URL): Normalized {
-  const head = leadingSegments(segmentsOf(url), 3);
+  const segments = segmentsOf(url);
+  const head = leadingSegments(segments, 3);
   if (head === null) {
     return rejected("unrecognized");
   }
@@ -247,29 +248,50 @@ function normalizeGistRaw(url: URL): Normalized {
     return rejected("unrecognized");
   }
 
-  return gistTarget(user, gistId, url);
+  return gistTarget(user, gistId, segments.slice(3), url);
 }
 
 /**
- * `gist.github.com/{user}/{id}` → gist 标识。fragment（文件锚点）直接丢弃。
+ * `gist.github.com/{user}/{id}[/{revision}][/raw[...]]` → gist 标识。
+ * 页面地址（不含 `/raw/{file}`）没有文件名，一律按 `gist-no-file` 拒绝；
+ * `.../raw[...]` 与直链宿主同义，交给同一套文件名规则。
  */
 function normalizeGistPage(url: URL): Normalized {
   const segments = segmentsOf(url);
   const head = leadingSegments(segments, 2);
-  if (head === null || segments.length !== 2) {
+  if (head === null) {
     return rejected("unrecognized");
   }
 
   const [user, gistId] = head;
-  return gistTarget(user, gistId, url);
+  if (segments[2] !== "raw") {
+    return rejected("gist-no-file");
+  }
+
+  return gistTarget(user, gistId, segments.slice(3), url);
 }
 
-function gistTarget(user: string, gistId: string, url: URL): Normalized {
+/**
+ * gist 的文件名段：`{file}` 或 `{revision}/{file}`，取最后一段为文件名。
+ * revision 只用于定位历史版本，产物一律指向该文件的最新版，因此丢弃。
+ * 没有文件名时无法离线判断 gist 有几个文件，静默取第一个会拿错文件，
+ * 因此按 `gist-no-file` 拒绝（见 ADR-0003）；三段以上不是已知形态。
+ */
+function gistTarget(user: string, gistId: string, rest: readonly string[], url: URL): Normalized {
+  if (rest.length === 0) {
+    return rejected("gist-no-file");
+  }
+  if (rest.length > 2) {
+    return rejected("unrecognized");
+  }
+
+  const file = rest[rest.length - 1];
   const query = cleanQuery(url);
   return {
     kind: "gist",
     user,
     gistId,
-    directUrl: `https://${GIST_RAW_HOST}/${user}/${gistId}/raw${query}`,
+    file,
+    directUrl: `https://${GIST_RAW_HOST}/${user}/${gistId}/raw/${file}${query}`,
   };
 }

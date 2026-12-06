@@ -20,6 +20,7 @@ const ERROR_TEXT: Record<ErrorType, string> = {
   "codeload-host": "codeload.github.com 地址不支持。",
   "repo-home": "这是仓库首页，不是单个文件。",
   "non-github": "不是 GitHub 地址。",
+  "gist-no-file": "gist 地址不含文件名，请改用带文件名的 gist 直链。",
   unrecognized: "无法识别的地址形状。",
 };
 
@@ -646,13 +647,6 @@ function renderRow(row: ResultRow): HTMLElement {
     equivalent.className = "row-equivalent";
     equivalent.textContent = `与第 ${row.equivalentTo} 条等价`;
     meta.append(equivalent);
-  }
-
-  if (row.note !== null) {
-    const note = document.createElement("span");
-    note.className = "row-note";
-    note.textContent = row.note;
-    meta.append(note);
   }
 
   const actions = document.createElement("span");

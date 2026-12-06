@@ -8,6 +8,7 @@ export type ErrorType =
   | "codeload-host"
   | "repo-home"
   | "non-github"
+  | "gist-no-file"
   | "unrecognized";
 
 /** 地址语法：加速服务构造加速地址的方式。 */
@@ -26,12 +27,14 @@ export interface RepoFileTarget {
   query: string;
 }
 
-/** gist 的归一化目标：只有页面地址或 raw 直链，落成不带文件名的 raw 直链。 */
+/** gist 的归一化目标：必须带文件名，落成 `/{user}/{id}/raw/{file}`。 */
 export interface GistTarget {
   kind: "gist";
   user: string;
   gistId: string;
-  /** 归一化后重建的 gist.githubusercontent.com 直链。 */
+  /** 文件名；产物只指向这个文件。 */
+  file: string;
+  /** 归一化后重建的 gist.githubusercontent.com 直链（revision 已丢弃）。 */
   directUrl: string;
 }
 
@@ -83,14 +86,12 @@ export interface ResultRow {
   /** 源地址原文（已去掉首尾空白）。 */
   source: string;
   /**
-   * 行首短标识：仓库单文件 `owner/repo@ref/path`、gist `gist @user/id`、
+   * 行首短标识：仓库单文件 `owner/repo@ref/path`、gist `gist @user/id/file`、
    * release 资产 `tag/file`、归档包 `repo@ref.zip`。
    */
   label: string;
   /** 加速地址。 */
   url: string;
-  /** 结果附注，例如 gist 只取第一个文件的提示。 */
-  note: string | null;
   /** 与第几条输入行等价（1 起算）；首次出现时为 null。 */
   equivalentTo: number | null;
 }

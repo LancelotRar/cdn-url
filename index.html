@@ -185,16 +185,12 @@
                       <code>https://raw.githubusercontent.com/{user}/{repo}/refs/heads/{branch}/{file}</code>
                     </dd>
                   </div>
-                  <div class="format-item" data-kind="gist-page">
-                    <dt>Gist 页面</dt>
-                    <dd><code>https://gist.github.com/{user}/{id}</code></dd>
-                    <dd class="format-note-line">
-                      页面地址会被落成 Gist 直链，只取 Gist 的第一个文件。
-                    </dd>
-                  </div>
                   <div class="format-item" data-kind="gist-raw">
-                    <dt>Gist Raw 直链</dt>
+                    <dt>Gist Raw 直链（带文件名）</dt>
                     <dd><code>https://gist.githubusercontent.com/{user}/{id}/raw/{file}</code></dd>
+                    <dd class="format-note-line">
+                      文件名必填；<code>/raw/{revision}/{file}</code> 也可，revision 会被丢弃，指向该文件的最新版。
+                    </dd>
                   </div>
                   <div class="format-item" data-kind="release">
                     <dt>Release 资产</dt>
@@ -208,8 +204,8 @@
                   </div>
                 </dl>
                 <p class="format-note">
-                  <code>tree</code> 目录页、<code>api.github.com</code>、<code>codeload.github.com</code>
-                  与仓库首页不支持。
+                  <code>tree</code> 目录页、<code>api.github.com</code>、<code>codeload.github.com</code>、
+                  gist 页面地址与不带文件名的 gist 直链、仓库首页不支持。
                 </p>
               </div>
             </details>

@@ -28,7 +28,6 @@ interface AcceptedSource {
   source: string;
   target: NormalizedTarget;
   equivalentTo: number | null;
-  note: string | null;
 }
 
 /**
@@ -71,7 +70,6 @@ export function convert(text: string): ConversionResult {
       source,
       target: normalized,
       equivalentTo: firstLine ?? null,
-      note: normalized.kind === "gist" ? "仅适用于单文件 gist" : null,
     });
   }
 
@@ -192,7 +190,6 @@ function buildRows(service: Service, accepted: readonly AcceptedSource[]): Resul
       source: entry.source,
       label: labelOf(entry.target),
       url: buildAcceleratedUrl(service, entry.target),
-      note: entry.note,
       equivalentTo: entry.equivalentTo,
     }));
 }
