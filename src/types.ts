@@ -38,27 +38,21 @@ export interface GistTarget {
   directUrl: string;
 }
 
-/** release 资产与归档包没有直链形态，以清洗后的原地址透传；片段用于构造行标识。 */
+/** release 资产与归档包没有直链形态，以清洗后的原地址透传。 */
 export interface ReleaseAssetTarget {
   kind: "release-asset";
   /** 透传后的原地址（已清洗查询串）。 */
   directUrl: string;
-  tag: string;
-  /** 文件名；`tag` 与其拼成 `tag/file` 标识。 */
-  file: string;
 }
 
-/** 归档包：`ref` 保留斜杠（如 `feature/x`），与仓库名拼成 `repo@ref.zip`。 */
+/** 归档包：同样以清洗后的原地址透传。 */
 export interface ArchiveTarget {
   kind: "archive";
   /** 透传后的原地址（已清洗查询串）。 */
   directUrl: string;
-  repo: string;
-  /** 完整 ref（去掉归档包 URL 末尾的 `.zip`）。 */
-  ref: string;
 }
 
-/** 两类透传目标：直接以原地址参与加速，标识由归一化时保留的片段构造。 */
+/** 两类透传目标：直接以原地址参与加速。 */
 export type PassthroughTarget = ReleaseAssetTarget | ArchiveTarget;
 
 /** 归一化目标：两种地址语法共用的入参。 */
@@ -85,11 +79,6 @@ export interface ResultRow {
   line: number;
   /** 源地址原文（已去掉首尾空白）。 */
   source: string;
-  /**
-   * 行首短标识：仓库单文件 `owner/repo@ref/path`、gist `gist @user/id/file`、
-   * release 资产 `tag/file`、归档包 `repo@ref.zip`。
-   */
-  label: string;
   /** 加速地址。 */
   url: string;
   /** 与第几条输入行等价（1 起算）；首次出现时为 null。 */

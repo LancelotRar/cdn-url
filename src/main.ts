@@ -629,15 +629,11 @@ function renderRow(row: ResultRow): HTMLElement {
   const item = document.createElement("li");
   item.className = "row";
 
-  // 行首只放短标识，完整源地址进悬浮提示；标识可重复，源地址本身仍能区分。
-  const label = document.createElement("span");
-  label.className = "row-label";
-  label.textContent = row.label;
-  label.title = row.source;
-
   const url = document.createElement("span");
   url.className = "row-url";
   url.textContent = row.url;
+  // 行上不再展示短标识，完整源地址改由加速地址的悬浮提示带出。
+  url.title = row.source;
 
   const meta = document.createElement("span");
   meta.className = "row-meta";
@@ -668,7 +664,7 @@ function renderRow(row: ResultRow): HTMLElement {
   openLink.textContent = "打开";
 
   actions.append(copyButton, openLink);
-  item.append(label, url);
+  item.append(url);
   if (meta.childElementCount > 0) {
     item.append(meta);
   }

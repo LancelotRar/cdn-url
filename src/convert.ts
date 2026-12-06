@@ -1,4 +1,4 @@
-import { identityOf, labelOf, normalize } from "./normalize";
+import { identityOf, normalize } from "./normalize";
 import {
   MATRIX_VERIFIED_AT,
   SERVICES,
@@ -194,7 +194,6 @@ function buildRows(service: Service, accepted: readonly AcceptedSource[]): Resul
     .map((entry) => ({
       line: entry.line,
       source: entry.source,
-      label: labelOf(entry.target),
       url: buildAcceleratedUrl(service, entry.target),
       equivalentTo: entry.equivalentTo,
     }));
