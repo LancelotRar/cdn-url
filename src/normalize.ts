@@ -100,11 +100,8 @@ export function normalize(source: string): Normalized {
   if (host === RAW_HOST) {
     return normalizeRawFile(url);
   }
-  if (host === GIST_RAW_HOST) {
-    return normalizeGistRaw(url);
-  }
-  if (host === GIST_HOST) {
-    return normalizeGistPage(url);
+  if (host === GIST_RAW_HOST || host === GIST_HOST) {
+    return normalizeGist(url);
   }
 
   return normalizeGitHubPage(url);
@@ -233,30 +230,12 @@ function archiveTarget(
 }
 
 /**
- * `gist.githubusercontent.com/{user}/{id}/raw[/{revision}]/{file}` → gist 标识。
- * 文件名必填，revision 丢弃；文件名规则集中在 `gistTarget`。
+ * gist 直链：`gist.githubusercontent.com` 与 `gist.github.com` 两个宿主的
+ * `/raw[/{revision}]/{file}` 同义。没有 `/raw` 的地址——页面地址、带 revision
+ * 的页面地址、以及直链宿主上缺 `/raw` 的形态——都没有文件名，一律按 `gist-no-file` 拒绝。
+ * 页面地址不带文件名时无法离线判断 gist 有几个文件，静默取第一个会拿错文件（ADR-0003）。
  */
-function normalizeGistRaw(url: URL): Normalized {
-  const segments = segmentsOf(url);
-  const head = leadingSegments(segments, 3);
-  if (head === null) {
-    return rejected("unrecognized");
-  }
-
-  const [user, gistId, raw] = head;
-  if (raw !== "raw") {
-    return rejected("unrecognized");
-  }
-
-  return gistTarget(user, gistId, segments.slice(3), url);
-}
-
-/**
- * `gist.github.com/{user}/{id}[/{revision}][/raw[...]]` → gist 标识。
- * 页面地址（不含 `/raw/{file}`）没有文件名，一律按 `gist-no-file` 拒绝；
- * `.../raw[...]` 与直链宿主同义，交给同一套文件名规则。
- */
-function normalizeGistPage(url: URL): Normalized {
+function normalizeGist(url: URL): Normalized {
   const segments = segmentsOf(url);
   const head = leadingSegments(segments, 2);
   if (head === null) {
@@ -277,15 +256,20 @@ function normalizeGistPage(url: URL): Normalized {
  * 没有文件名时无法离线判断 gist 有几个文件，静默取第一个会拿错文件，
  * 因此按 `gist-no-file` 拒绝（见 ADR-0003）；三段以上不是已知形态。
  */
-function gistTarget(user: string, gistId: string, rest: readonly string[], url: URL): Normalized {
-  if (rest.length === 0) {
+function gistTarget(
+  user: string,
+  gistId: string,
+  fileSegments: readonly string[],
+  url: URL,
+): Normalized {
+  if (fileSegments.length === 0) {
     return rejected("gist-no-file");
   }
-  if (rest.length > 2) {
+  if (fileSegments.length > 2) {
     return rejected("unrecognized");
   }
 
-  const file = rest[rest.length - 1];
+  const file = fileSegments[fileSegments.length - 1];
   const query = cleanQuery(url);
   return {
     kind: "gist",
